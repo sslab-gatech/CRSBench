@@ -14,7 +14,7 @@ The wrapper assumes one local experiment at a time.
 
 ```json
 {
-  "llm_host": "http://172.17.128.1:8383",
+  "llm_host": "http://127.0.0.1:4000",
   "models": ["claude-opus-4-8"],
   "benchmarks": ["atlanta-imaging-delta-01"],
   "storage": "/testvol/crsbench/results"
