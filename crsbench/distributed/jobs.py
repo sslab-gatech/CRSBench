@@ -1507,6 +1507,7 @@ def run_crs_trial(
             "run_id": trial_id,
             "source_mode": config.source_mode,
             "skip_litellm": config.skip_litellm,
+            "model_check": config.litellm_model_check,
             **compose_config,
         }
         adapter_config["fuzzing_language"] = benchmark_language

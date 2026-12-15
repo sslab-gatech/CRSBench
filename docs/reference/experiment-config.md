@@ -231,6 +231,7 @@ to the grouped layout as follows:
 | `crses` / `oss_crs_registry` | `crs_compose` service keys |
 | `litellm_mode` | `runtime.litellm.mode` |
 | `llm_tracking_enabled` | `runtime.litellm.tracking_enabled` |
+| `litellm_model_check` | `runtime.litellm.model_check` |
 | `skip_litellm` | `runtime.litellm.skip` |
 | `seed_corpus_enabled` / `seed_corpus_max_time` | `runtime.inputs.seed` / `runtime.inputs.seed.max_time` |
 | `hints_enabled` / `hint_sarif_level` | `runtime.inputs.sarif.level` |

@@ -21,10 +21,17 @@ PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
 
 
 @dataclass(frozen=True)
+class RunTimeoutReserve:
+    timeout_env: str
+    minimum_seconds: int
+
+
+@dataclass(frozen=True)
 class CRSVariant:
     name: str
     base_name: str
     additional_env: dict[str, str]
+    run_timeout_reserve: RunTimeoutReserve | None = None
 
 
 def slug(value: str) -> str:
@@ -70,13 +77,16 @@ def prepare_variants(
             )
 
         crs_settings = settings.get(crs_name)
-        if not isinstance(crs_settings, dict) or set(crs_settings) != {
-            "additional_env"
-        }:
+        allowed_settings = {"additional_env", "run_timeout_reserve"}
+        if (
+            not isinstance(crs_settings, dict)
+            or not set(crs_settings) <= allowed_settings
+        ):
             raise FrameworkError(
-                f"cfg_crs_env entry for {crs_name} must contain only additional_env"
+                f"cfg_crs_env entry for {crs_name} may contain only "
+                "additional_env and run_timeout_reserve"
             )
-        raw_env = crs_settings["additional_env"]
+        raw_env = crs_settings.get("additional_env", {})
         if not isinstance(raw_env, dict) or not all(
             isinstance(key, str) and isinstance(value, str)
             for key, value in raw_env.items()
@@ -84,6 +94,35 @@ def prepare_variants(
             raise FrameworkError(
                 f"additional_env for CRS {crs_name} must map strings to strings"
             )
+
+        reserve = None
+        raw_reserve = crs_settings.get("run_timeout_reserve")
+        if raw_reserve is not None:
+            if not isinstance(raw_reserve, dict) or set(raw_reserve) != {
+                "timeout_env",
+                "minimum_seconds",
+            }:
+                raise FrameworkError(
+                    f"run_timeout_reserve for CRS {crs_name} requires only "
+                    "timeout_env and minimum_seconds"
+                )
+            timeout_env = raw_reserve["timeout_env"]
+            minimum_seconds = raw_reserve["minimum_seconds"]
+            if not isinstance(timeout_env, str) or not timeout_env:
+                raise FrameworkError(
+                    f"run_timeout_reserve timeout_env for CRS {crs_name} "
+                    "must be a non-empty string"
+                )
+            if (
+                not isinstance(minimum_seconds, int)
+                or isinstance(minimum_seconds, bool)
+                or minimum_seconds < 0
+            ):
+                raise FrameworkError(
+                    f"run_timeout_reserve minimum_seconds for CRS {crs_name} "
+                    "must be a non-negative integer"
+                )
+            reserve = RunTimeoutReserve(timeout_env, minimum_seconds)
 
         for model in cfg.llm_models:
             variant_name = f"{crs_name}-{slug(model)}"
@@ -113,5 +152,5 @@ def prepare_variants(
                 key: _render(value, model=model, host=cfg.llm_host, repo_root=repo_root)
                 for key, value in raw_env.items()
             }
-            variants.append(CRSVariant(variant_name, crs_name, rendered_env))
+            variants.append(CRSVariant(variant_name, crs_name, rendered_env, reserve))
     return variants

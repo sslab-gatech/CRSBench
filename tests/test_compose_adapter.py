@@ -179,6 +179,7 @@ class TestCrsComposeYaml:
         data = yaml.safe_load(yaml_path.read_text())
         assert "llm_config" in data
         assert data["llm_config"]["litellm"]["mode"] == "external"
+        assert data["llm_config"]["litellm"]["model_check"] is True
         assert (
             data["llm_config"]["litellm"]["external"]["url"]
             == "https://litellm.example"
@@ -1980,11 +1981,30 @@ class TestOssCrsAdapterBugFindFull:
         compose_path = adapter._generate_compose_yaml(tmp_path / "trial")
         data = yaml.safe_load(compose_path.read_text())
         assert data["llm_config"]["litellm"]["mode"] == "external"
+        assert data["llm_config"]["litellm"]["model_check"] is True
         assert (
             data["llm_config"]["litellm"]["external"]["url"]
             == "https://litellm.example"
         )
         assert data["llm_config"]["litellm"]["external"]["key"] == "sk-test-key"
+
+    @patch("crsbench.evaluation.adapter.compose_common.subprocess.run")
+    def test_generate_compose_yaml_can_disable_model_check(
+        self, _mock_run: MagicMock, tmp_path: Path
+    ) -> None:
+        adapter = self._make_adapter(tmp_path)
+        adapter.configure(
+            {
+                "model_check": False,
+                "litellm_runtime_url": "https://litellm.example",
+                "litellm_runtime_api_key": "sk-test-key",
+            }
+        )
+
+        compose_path = adapter._generate_compose_yaml(tmp_path / "trial")
+        data = yaml.safe_load(compose_path.read_text())
+
+        assert data["llm_config"]["litellm"]["model_check"] is False
 
     @patch("crsbench.evaluation.adapter.compose_common.subprocess.run")
     def test_generate_compose_yaml_skips_required_llm_validation_when_skip_litellm(

@@ -55,6 +55,7 @@ def test_framework_commands_use_native_crsbench_cli() -> None:
         run_id="run-example",
         llm_host="http://llm.example",
         llm_models=("model",),
+        crs_names=("test-crs-model",),
         benchmark_names=("benchmark",),
         benchmarks_dir=Path("benchmarks"),
         suites_dir=Path("benchmark-suites"),

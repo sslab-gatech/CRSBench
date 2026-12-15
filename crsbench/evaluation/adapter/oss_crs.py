@@ -283,6 +283,7 @@ class OssCrsAdapter:
         self._inc_build_enabled: bool = True
         self._sanitizer: str = "address"
         self._skip_litellm: bool = False
+        self._model_check: bool = True
         self._litellm_runtime_url: str = ""
         self._litellm_runtime_api_key: str = ""
         self._litellm_config_path: str = ""
@@ -731,6 +732,7 @@ class OssCrsAdapter:
                 "work_dir",
                 "sanitizer",
                 "skip_litellm",
+                "model_check",
                 "litellm_runtime_url",
                 "litellm_runtime_api_key",
                 "litellm_config_path",
@@ -836,6 +838,8 @@ class OssCrsAdapter:
                 self._prepared = False
         if "skip_litellm" in config:
             self._skip_litellm = bool(config["skip_litellm"])
+        if "model_check" in config:
+            self._model_check = bool(config["model_check"])
         if "litellm_runtime_url" in config:
             self._litellm_runtime_url = str(config["litellm_runtime_url"])
         if "litellm_runtime_api_key" in config:
@@ -1094,7 +1098,7 @@ class OssCrsAdapter:
             llm_config = CrsComposeLLMConfig(
                 litellm=CrsComposeLiteLLMConfig(
                     mode="external",
-                    model_check=False,
+                    model_check=self._model_check,
                     external=CrsComposeLiteLLMExternalConfig(
                         url=self._litellm_runtime_url,
                         key=self._litellm_runtime_api_key,

@@ -143,9 +143,13 @@ def load_config(path: Path) -> RunnerConfig:
     return cfg
 
 
-def load_crs_env(path: Path) -> dict[str, dict[str, Any]]:
+def _load_crs_env_file(path: Path, *, required: bool) -> dict[str, dict[str, Any]]:
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except FileNotFoundError:
+        if not required:
+            return {}
+        raise FrameworkError(f"CRS environment config does not exist: {path}") from None
     except (OSError, yaml.YAMLError) as exc:
         raise FrameworkError(
             f"cannot read CRS environment config {path}: {exc}"
@@ -158,3 +162,17 @@ def load_crs_env(path: Path) -> dict[str, dict[str, Any]]:
     if not isinstance(entries, dict):
         raise FrameworkError("CRS environment config 'crses' must be a mapping")
     return entries
+
+
+def load_crs_env(path: Path) -> dict[str, dict[str, Any]]:
+    """Load tracked CRS profiles plus optional ignored local profiles."""
+    entries = _load_crs_env_file(path, required=True)
+    local_path = path.with_name(f"{path.stem}.local{path.suffix}")
+    local_entries = _load_crs_env_file(local_path, required=False)
+    duplicates = sorted(set(entries) & set(local_entries))
+    if duplicates:
+        raise FrameworkError(
+            "CRS environment profiles are defined in both tracked and local config: "
+            + ", ".join(duplicates)
+        )
+    return {**entries, **local_entries}

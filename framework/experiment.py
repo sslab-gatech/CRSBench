@@ -59,24 +59,32 @@ def _positive_int(value: object, label: str) -> int:
     return result
 
 
+def validate_run_timeout_reserves(
+    data: dict[str, Any], variants: list[CRSVariant]
+) -> None:
     runtime = data.get("runtime")
     if not isinstance(runtime, dict):
         raise FrameworkError("experiment template is missing runtime")
     run_timeout = _positive_int(runtime.get("run_timeout"), "runtime.run_timeout")
     for variant in variants:
+        rule = variant.run_timeout_reserve
+        if rule is None:
             continue
-        raw = variant.additional_env.get("FUZZ_TIMEOUT")
+        raw = variant.additional_env.get(rule.timeout_env)
         if raw is None:
-            raise FrameworkError(f"{variant.name} requires FUZZ_TIMEOUT")
-        fuzz_timeout = _positive_int(raw, f"{variant.name} FUZZ_TIMEOUT")
-        reserve = run_timeout - fuzz_timeout
+            raise FrameworkError(f"{variant.name} requires {rule.timeout_env}")
+        work_timeout = _positive_int(raw, f"{variant.name} {rule.timeout_env}")
+        reserve = run_timeout - work_timeout
+        if reserve < rule.minimum_seconds:
             raise FrameworkError(
-                f"{variant.name} FUZZ_TIMEOUT leaves {reserve}s before run_timeout; "
+                f"{variant.name} {rule.timeout_env} leaves {reserve}s before "
+                f"run_timeout; at least {rule.minimum_seconds}s is required"
             )
         log.info(
+            "Timeout budget for %s: run=%ds work=%ds gross reserve=%ds",
             variant.name,
             run_timeout,
-            fuzz_timeout,
+            work_timeout,
             reserve,
         )
 
@@ -115,6 +123,7 @@ def render_experiment(
             service.pop("additional_env", None)
         compose[variant.name] = service
 
+    validate_run_timeout_reserves(data, variants)
     rendered = yaml.safe_dump(data, sort_keys=False)
     _validate_rendered(rendered, "generated experiment")
     return data, rendered

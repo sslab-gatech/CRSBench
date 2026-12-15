@@ -16,8 +16,9 @@ The wrapper assumes one local experiment at a time.
 {
   "llm_host": "http://127.0.0.1:4000",
   "models": ["claude-opus-4-8"],
-  "benchmarks": ["atlanta-imaging-delta-01"],
-  "storage": "/testvol/crsbench/results"
+  "crses": ["crs-bug-finding-claude-code"],
+  "benchmarks": ["sanity-mock-c-delta-01"],
+  "storage": "results"
 }
 ```
 
@@ -29,9 +30,22 @@ selected CRS is expanded across every selected model. Supported placeholders are
 `{model}`, `{llm_host}`, and `{repo_root}`. To add another CRS, add its canonical
 registry entry, add an `additional_env` mapping, and select its name in `cfg.json`.
 
-12,800-second outer run timeout this leaves 5,800 seconds of gross startup,
-analysis, reporting, and shutdown headroom. The wrapper requires at least 3,600
-`FUZZ_TIMEOUT`.
+Private or machine-local CRS profiles may be placed in the ignored
+`framework/cfg_crs_env.local.yaml`; its `crses` mapping is merged with the tracked
+profiles, and duplicate CRS names are rejected.
+
+A profile may optionally enforce a completion reserve between an environment
+timeout and `runtime.run_timeout`:
+
+```yaml
+crses:
+  custom-crs:
+    additional_env:
+      WORK_TIMEOUT: "7000"
+    run_timeout_reserve:
+      timeout_env: WORK_TIMEOUT
+      minimum_seconds: 3600
+```
 
 ## Run
 

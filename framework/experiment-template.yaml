@@ -26,6 +26,7 @@ runtime:
   litellm:
     mode: external
     tracking_enabled: false
+    model_check: false
     skip: false
 
 llm_accounting_settle_seconds: 60

@@ -3245,6 +3245,7 @@ def normalize_grouped_experiment_config(data: Any) -> Any:
             "redis_host",
             "litellm_mode",
             "llm_tracking_enabled",
+            "litellm_model_check",
             "skip_litellm",
             "patch_verify_variants",
             "source_mode",
@@ -3307,6 +3308,7 @@ def normalize_grouped_experiment_config(data: Any) -> Any:
                 "mode": "litellm_mode",
                 "tracking_enabled": "llm_tracking_enabled",
                 "cost_budget": "litellm_cost_budget",
+                "model_check": "litellm_model_check",
                 "skip": "skip_litellm",
             }
             for src_key, dst_key in litellm_map.items():
@@ -3474,6 +3476,11 @@ class ExperimentConfig(BaseModel):
         description="Skip LiteLLM/Postgres deployment entirely inside oss-crs containers. "
         "Use when CRS does not need LLM access (e.g., pure fuzzer). "
         "Passed as --skip-litellm to oss-bugfind-crs.",
+    )
+    litellm_model_check: bool = Field(
+        default=True,
+        description="Ask oss-crs to validate required model aliases before a run. "
+        "Defaults to true.",
     )
     llm_tracking_enabled: bool = Field(
         default=True,

@@ -1,15 +1,6 @@
-# CRS-specific environment only. Supported placeholders are {model},
+# CRS-specific profiles. Supported additional_env placeholders are {model},
 # {llm_host}, and {repo_root}. Every selected CRS is expanded for every model.
 crses:
-    # must include /v1; the framework normalizes cfg.json's llm_host and adds it.
-    # Must fit within worker.cores_per_job (7 in cfg.json).
-    num_cores: 7
-    additional_env:
-      # runtime.run_timeout. Do not duplicate a literal timeout in this file.
-      FUZZ_TIMEOUT: "{run_timeout}"
-      LIBCRS_PATH: "{repo_root}/oss-crs/libCRS"
-      BUILDX_BAKE_ENTITLEMENTS_FS: "0"
-
   crs-bug-finding-claude-code:
     additional_env:
       ANTHROPIC_MODEL: "{model}"
