@@ -1988,9 +1988,8 @@ class TestOssCrsAdapterBugFindFull:
         )
         assert data["llm_config"]["litellm"]["external"]["key"] == "sk-test-key"
 
-    @patch("crsbench.evaluation.adapter.compose_common.subprocess.run")
     def test_generate_compose_yaml_can_disable_model_check(
-        self, _mock_run: MagicMock, tmp_path: Path
+        self, tmp_path: Path
     ) -> None:
         adapter = self._make_adapter(tmp_path)
         adapter.configure(
@@ -2001,7 +2000,9 @@ class TestOssCrsAdapterBugFindFull:
             }
         )
 
-        compose_path = adapter._generate_compose_yaml(tmp_path / "trial")
+        with patch("crsbench.evaluation.adapter.compose_common.subprocess.run"):
+            compose_path = adapter._generate_compose_yaml(tmp_path / "trial")
+
         data = yaml.safe_load(compose_path.read_text())
 
         assert data["llm_config"]["litellm"]["model_check"] is False

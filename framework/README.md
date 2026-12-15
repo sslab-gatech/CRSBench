@@ -99,9 +99,6 @@ CRSBench saves compose logs and registered CRS log directories in each trial:
 └── <generated-crs-name>/log_dir/
 ```
 
-layout when they register a log directory through libCRS. Trial and model
-directories remain separate to avoid filename collisions.
-
 The foreground wrapper prints exact `tmux attach` and `tail -f` commands while a
 run is active.
 

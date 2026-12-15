@@ -267,10 +267,7 @@ def retry_stages(cfg: config.RunnerConfig, retry_path: Path, manifest: Manifest)
 def run_stages(cfg: config.RunnerConfig, manifest: Manifest, dry_run: bool) -> int:
     benchmarks.check_benchmarks(cfg, REPO_ROOT)
     suite = benchmarks.write_suite(cfg, REPO_ROOT, manifest)
-    run_timeout = experiment.get_run_timeout(cfg.runtime)
-    variants = crs.prepare_variants(
-        cfg, REPO_ROOT, manifest, run_timeout=run_timeout
-    )
+    variants = crs.prepare_variants(cfg, REPO_ROOT, manifest)
     experiment_yaml = experiment.write_experiment(
         cfg,
         REPO_ROOT,
