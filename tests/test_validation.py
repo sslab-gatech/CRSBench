@@ -727,6 +727,7 @@ class TestExperimentConfigSchema:
         config = ExperimentConfig(**self._base_kwargs())
         assert config.trials == 1
         assert config.max_total_time == 20000
+        assert config.litellm_model_check is True
         assert config.get_crs_registry_ids() == ["test-crs"]
 
     def test_grouped_experiment_runtime_storage_normalize(self):
@@ -750,6 +751,7 @@ class TestExperimentConfigSchema:
                         "mode": "external",
                         "tracking_enabled": True,
                         "cost_budget": 25.0,
+                        "model_check": False,
                     },
                 },
                 "storage": {
@@ -772,6 +774,7 @@ class TestExperimentConfigSchema:
         assert config.litellm_mode is None
         assert config.llm_tracking_enabled is False
         assert config.litellm_cost_budget == 25.0
+        assert config.litellm_model_check is False
 
     def test_grouped_runtime_redis_precedence_over_top_level(self):
         config = ExperimentConfig.model_validate(
